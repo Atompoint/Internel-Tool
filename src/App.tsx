@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { generatePage, LOGO_PLACEHOLDER } from './gemini'
 import { commitPage, existingSha, pageUrl, slugify, validSlug, waitForDeploy, type Repo } from './github'
 import { Icon } from './icons'
@@ -6,8 +6,6 @@ import { Icon } from './icons'
 interface Settings {
   geminiKey: string
   githubToken: string
-  repo: string // owner/name
-  model: string
 }
 
 type Logo = { dataUrl: string; mimeType: string; name: string }
@@ -28,24 +26,43 @@ const EXAMPLES = [
   { label: 'Urdu tutoring academy', text: 'An online tutoring academy for O and A level students, written in Urdu.' },
 ]
 
-function defaultRepo(): string {
-  const m = location.hostname.match(/^([^.]+)\.github\.io$/)
+// The tool is served from https://<owner>.github.io/<repo>/, so the repo comes from its own address.
+// Running locally (npm run dev) falls back to the Atompoint repo.
+const REPO = (() => {
+  const owner = location.hostname.match(/^([^.]+)\.github\.io$/)?.[1]
   const name = location.pathname.split('/')[1]
-  return m && name ? `${m[1]}/${name}` : 'Atompoint/Internel-Tool'
+  return owner && name ? { owner, name } : { owner: 'Atompoint', name: 'Internel-Tool' }
+})()
+
+// Links in a srcdoc iframe resolve against this tool's URL, so clicking "#about" would load the
+// tool inside the preview. This script, added to the preview only, keeps clicks inside the page.
+const PREVIEW_LINK_GUARD = `<script>
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href]');
+  if (!a) return;
+  e.preventDefault();
+  var h = a.getAttribute('href');
+  if (h.length > 1 && h.charAt(0) === '#') {
+    var el = document.getElementById(decodeURIComponent(h.slice(1)));
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: 'smooth' });
+  } else if (h === '#') {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}, true);
+document.addEventListener('submit', function (e) { e.preventDefault(); }, true);
+</script>`
+
+function withLinkGuard(page: string): string {
+  return /<head[^>]*>/i.test(page) ? page.replace(/<head[^>]*>/i, (m) => m + PREVIEW_LINK_GUARD) : PREVIEW_LINK_GUARD + page
 }
 
 function loadSettings(): Settings {
-  const defaults = { geminiKey: '', githubToken: '', repo: defaultRepo(), model: 'gemini-3.5-flash' }
   try {
-    return { ...defaults, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}') }
+    const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}')
+    return { geminiKey: s.geminiKey ?? '', githubToken: s.githubToken ?? '' }
   } catch {
-    return defaults
+    return { geminiKey: '', githubToken: '' }
   }
-}
-
-function toRepo(s: Settings): Repo | null {
-  const [owner, name] = s.repo.split('/')
-  return owner && name ? { token: s.githubToken, owner, name } : null
 }
 
 function readFile(file: File): Promise<string> {
@@ -65,7 +82,6 @@ export default function App() {
   const [logo, setLogo] = useState<Logo | null>(null)
   const [html, setHtml] = useState('')
   const [generating, setGenerating] = useState(false)
-  const [genStatus, setGenStatus] = useState('')
   const [elapsed, setElapsed] = useState(0)
   const [genError, setGenError] = useState('')
   const [slug, setSlug] = useState('')
@@ -74,7 +90,8 @@ export default function App() {
   const [copied, setCopied] = useState(false)
 
   const ready = Boolean(settings.geminiKey && settings.githubToken)
-  const repo = toRepo(settings)
+  const repo: Repo = { ...REPO, token: settings.githubToken }
+  const previewHtml = useMemo(() => (html ? withLinkGuard(html) : ''), [html])
   const deploying = deploy.state === 'working'
   const inWorkspace = generating || Boolean(html)
 
@@ -95,20 +112,15 @@ export default function App() {
     if (!description.trim() || generating) return
     if (!settings.geminiKey) return setSettingsOpen(true)
     setGenerating(true)
-    setGenStatus('')
     setGenError('')
     setDeploy({ state: 'idle' })
     try {
-      const page = await generatePage(
-        {
-          apiKey: settings.geminiKey,
-          model: settings.model,
-          description,
-          colours: colours.join(', '),
-          logo: logo && { mimeType: logo.mimeType, base64: logo.dataUrl.split(',')[1] },
-        },
-        setGenStatus,
-      )
+      const page = await generatePage({
+        apiKey: settings.geminiKey,
+        description,
+        colours: colours.join(', '),
+        logo: logo && { mimeType: logo.mimeType, base64: logo.dataUrl.split(',')[1] },
+      })
       setHtml(logo ? page.split(LOGO_PLACEHOLDER).join(logo.dataUrl) : page)
       if (!slug) {
         const title = page.match(/<title>([^<]*)<\/title>/i)?.[1] ?? ''
@@ -124,7 +136,7 @@ export default function App() {
   async function onDeploy() {
     const slugError = validSlug(slug)
     if (slugError) return setDeploy({ state: 'error', message: slugError })
-    if (!settings.githubToken || !repo) return setSettingsOpen(true)
+    if (!settings.githubToken) return setSettingsOpen(true)
 
     try {
       setDeploy({ state: 'working', step: 0, message: 'Checking the address…' })
@@ -257,7 +269,7 @@ export default function App() {
                 </div>
 
                 <div className="addon-input">
-                  <span className="addon">{repo ? `/${repo.name}/` : "/"}</span>
+                  <span className="addon">/{repo.name}/</span>
                   <input
                     value={slug}
                     onChange={(e) => setSlug(e.target.value.toLowerCase())}
@@ -343,11 +355,11 @@ export default function App() {
                 </span>
                 <span className="address">
                   <Icon.lock />
-                  {repo && slug ? pageUrl(repo, slug).replace('https://', '') : 'your-page'}
+                  {slug ? pageUrl(repo, slug).replace('https://', '') : 'your-page'}
                 </span>
               </div>
               <div className="browser-body">
-                {html && <iframe title="Preview" sandbox="allow-scripts" srcDoc={html} className={generating ? 'dim' : ''} />}
+                {html && <iframe title="Preview" sandbox="allow-scripts" srcDoc={previewHtml} className={generating ? 'dim' : ''} />}
                 {generating && (
                   <div className={`building ${html ? 'over' : ''}`}>
                     <div className="orb">
@@ -355,7 +367,7 @@ export default function App() {
                       <Icon.sparkles />
                     </div>
                     <h3>{html ? 'Rebuilding your page' : 'Building your page'}</h3>
-                    <p>{genStatus || 'Gemini is writing the layout, copy and styles…'}</p>
+                    <p>Gemini is writing the layout, copy and styles…</p>
                     <span className="timer">{elapsed}s</span>
                     {!html && (
                       <div className="ghost-page">
@@ -538,18 +550,6 @@ function SettingsDialog({
           <input type="password" value={s.githubToken} onChange={set('githubToken')} autoComplete="off" />
           <small className="muted small">Fine-grained, this repo only: Contents read &amp; write, Actions read.</small>
         </label>
-
-        <details className="advanced">
-          <summary>Advanced</summary>
-          <label className="field">
-            <span className="label">Repository (owner/name)</span>
-            <input value={s.repo} onChange={set('repo')} />
-          </label>
-          <label className="field">
-            <span className="label">Gemini model</span>
-            <input value={s.model} onChange={set('model')} />
-          </label>
-        </details>
 
         <div className="dialog-actions">
           <button type="button" className="btn glass" onClick={onClose}>

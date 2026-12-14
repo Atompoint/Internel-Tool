@@ -297,10 +297,6 @@ button { font: inherit; color: inherit; }
   background: rgba(0, 0, 0, 0.35); border: 1px solid var(--line-2); outline: 0; transition: border-color 0.2s, box-shadow 0.2s;
 }
 .field input:focus { border-color: rgba(167, 139, 250, 0.6); box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.12); }
-.advanced summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted); }
-.advanced summary:hover { color: var(--text); }
-.advanced[open] summary { margin-bottom: 14px; }
-.advanced .field + .field { margin-top: 14px; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px; }
 
 /* ---------- Small screens ---------- */
