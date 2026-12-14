@@ -18,7 +18,6 @@ type Deploy =
 
 const SETTINGS_KEY = 'lpg-settings'
 const DEPLOY_STEPS = ['Commit', 'Publish', 'Live'] as const
-const SUGGESTED_COLOURS = ['#7c3aed', '#f59e0b', '#0ea5e9', '#111827']
 const EXAMPLES = [
   { label: 'Dental clinic booking', text: 'A SaaS that lets dental clinics take appointments online. Clean, trustworthy, light theme, with a pricing section.' },
   { label: 'Coffee subscription', text: 'A specialty coffee roaster selling monthly bean subscriptions. Warm, minimal, earthy tones, big product hero.' },
@@ -410,6 +409,15 @@ function Composer(props: {
 }) {
   const { description, setDescription, logo, setLogo, colours, setColours, generating } = props
   const fileRef = useRef<HTMLInputElement>(null)
+  const [picking, setPicking] = useState(false)
+  const [draft, setDraft] = useState('')
+  const draftValid = /^#[0-9a-f]{6}$/i.test(draft)
+
+  function addColour() {
+    if (!draftValid) return
+    setColours([...colours, draft.toLowerCase()])
+    setPicking(false)
+  }
 
   async function onLogo(file: File | undefined) {
     if (!file) return
@@ -465,10 +473,44 @@ function Composer(props: {
                 </button>
               </span>
             ))}
-            {colours.length < SUGGESTED_COLOURS.length && (
+            {picking ? (
+              <span className="colour-draft">
+                <span className="colour" style={{ background: draftValid ? draft : 'transparent' }}>
+                  <input
+                    type="color"
+                    value={draftValid ? draft : '#000000'}
+                    onChange={(e) => setDraft(e.target.value)}
+                    aria-label="Pick a colour"
+                  />
+                </span>
+                <input
+                  className="hex"
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value.trim())}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') addColour()
+                    if (e.key === 'Escape') setPicking(false)
+                  }}
+                  placeholder="#000000"
+                  maxLength={7}
+                  spellCheck={false}
+                  aria-label="Colour hex code"
+                  autoFocus
+                />
+                <button className="tool" onClick={addColour} disabled={!draftValid}>
+                  Add
+                </button>
+                <button className="tool icon" onClick={() => setPicking(false)} title="Cancel">
+                  <Icon.x />
+                </button>
+              </span>
+            ) : (
               <button
                 className="tool"
-                onClick={() => setColours([...colours, SUGGESTED_COLOURS[colours.length]])}
+                onClick={() => {
+                  setDraft('')
+                  setPicking(true)
+                }}
                 title="Add a brand colour (optional)"
               >
                 <Icon.palette /> {colours.length ? '' : 'Colours'}

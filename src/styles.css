@@ -308,3 +308,19 @@ button { font: inherit; color: inherit; }
   .topbar { padding: 14px 16px; }
   .btn.glass .dot + svg { display: none; }
 }
+
+/* Inline "add colour" picker */
+.colour-draft {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 3px 3px 5px; border-radius: 11px;
+  background: var(--panel-2); border: 1px solid var(--line-2);
+}
+.colour-draft .colour { width: 26px; height: 26px; background-image: linear-gradient(45deg, #333 25%, transparent 25%, transparent 75%, #333 75%), linear-gradient(45deg, #333 25%, transparent 25%, transparent 75%, #333 75%); background-size: 8px 8px; background-position: 0 0, 4px 4px; }
+.colour-draft .hex {
+  width: 78px; padding: 4px 2px; border: 0; outline: 0; background: transparent; color: var(--text);
+  font: 500 12.5px ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.colour-draft .hex::placeholder { color: var(--dim); }
+.colour-draft .tool { height: 28px; padding: 0 10px; }
+.colour-draft .tool:disabled { opacity: 0.4; cursor: not-allowed; }
+.tool.icon { padding: 0 7px; }
+.tool.icon svg { width: 13px; height: 13px; }
