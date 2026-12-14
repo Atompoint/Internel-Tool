@@ -22,7 +22,38 @@ export interface GenerateInput {
   logo: { mimeType: string; base64: string } | null
 }
 
-export async function generatePage(input: GenerateInput): Promise<string> {
+// Tried in order after the chosen model when Gemini is overloaded (503) or rate-limited (429).
+const FALLBACK_MODELS = ['gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash']
+const RETRYABLE = new Set([429, 500, 503, 504])
+const ATTEMPTS_PER_MODEL = 2
+
+class GeminiError extends Error {
+  constructor(message: string, readonly retryable: boolean) {
+    super(message)
+  }
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+export async function generatePage(input: GenerateInput, onStatus?: (s: string) => void): Promise<string> {
+  const models = [...new Set([input.model, ...FALLBACK_MODELS])]
+  let last: GeminiError | null = null
+  for (const model of models) {
+    for (let attempt = 1; attempt <= ATTEMPTS_PER_MODEL; attempt++) {
+      try {
+        return await callModel(model, input)
+      } catch (e) {
+        if (!(e instanceof GeminiError) || !e.retryable) throw e
+        last = e
+        onStatus?.(`${model} is busy, retrying${attempt === ATTEMPTS_PER_MODEL ? ' with another model' : ''}…`)
+        await sleep(2000 * attempt)
+      }
+    }
+  }
+  throw new Error(`Gemini is busy right now (tried ${models.join(', ')}). Please try again in a minute. Last error: ${last?.message}`)
+}
+
+async function callModel(model: string, input: GenerateInput): Promise<string> {
   let brief = `Description:\n${input.description.trim()}`
   if (input.colours.trim()) brief += `\n\nBrand colours: ${input.colours.trim()}`
   brief += input.logo
@@ -33,7 +64,7 @@ export async function generatePage(input: GenerateInput): Promise<string> {
   if (input.logo) parts.push({ inline_data: { mime_type: input.logo.mimeType, data: input.logo.base64 } })
 
   const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(input.model)}:generateContent`,
+    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': input.apiKey },
@@ -44,7 +75,7 @@ export async function generatePage(input: GenerateInput): Promise<string> {
     },
   )
   const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(`Gemini: ${data?.error?.message ?? res.statusText}`)
+  if (!res.ok) throw new GeminiError(`Gemini: ${data?.error?.message ?? res.statusText}`, RETRYABLE.has(res.status))
 
   const text: string = (data.candidates?.[0]?.content?.parts ?? [])
     .map((p: { text?: string }) => p.text ?? '')

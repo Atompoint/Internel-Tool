@@ -10,7 +10,23 @@ interface Settings {
   model: string
 }
 
+type Logo = { dataUrl: string; mimeType: string; name: string }
+
+type Deploy =
+  | { state: 'idle' }
+  | { state: 'working'; step: 0 | 1; message: string }
+  | { state: 'live'; url: string }
+  | { state: 'error'; message: string }
+
 const SETTINGS_KEY = 'lpg-settings'
+const DEPLOY_STEPS = ['Commit', 'Publish', 'Live'] as const
+const SUGGESTED_COLOURS = ['#7c3aed', '#f59e0b', '#0ea5e9', '#111827']
+const EXAMPLES = [
+  { label: 'Dental clinic booking', text: 'A SaaS that lets dental clinics take appointments online. Clean, trustworthy, light theme, with a pricing section.' },
+  { label: 'Coffee subscription', text: 'A specialty coffee roaster selling monthly bean subscriptions. Warm, minimal, earthy tones, big product hero.' },
+  { label: 'Fitness coaching app', text: 'A personal fitness coaching app. Bold dark theme, energetic copy, feature grid and app store buttons.' },
+  { label: 'Urdu tutoring academy', text: 'An online tutoring academy for O and A level students, written in Urdu.' },
+]
 
 function defaultRepo(): string {
   const m = location.hostname.match(/^([^.]+)\.github\.io$/)
@@ -41,23 +57,15 @@ function readFile(file: File): Promise<string> {
   })
 }
 
-const DEPLOY_STEPS = ['Commit', 'Publish', 'Live'] as const
-const SUGGESTED_COLOURS = ['#4f46e5', '#f59e0b', '#0f766e', '#111827']
-
-type Deploy =
-  | { state: 'idle' }
-  | { state: 'working'; step: 0 | 1; message: string }
-  | { state: 'live'; url: string }
-  | { state: 'error'; message: string }
-
 export default function App() {
   const [settings, setSettings] = useState(loadSettings)
-  const [settingsOpen, setSettingsOpen] = useState(() => !loadSettings().geminiKey)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [description, setDescription] = useState('')
   const [colours, setColours] = useState<string[]>([])
-  const [logo, setLogo] = useState<{ dataUrl: string; mimeType: string; name: string } | null>(null)
+  const [logo, setLogo] = useState<Logo | null>(null)
   const [html, setHtml] = useState('')
   const [generating, setGenerating] = useState(false)
+  const [genStatus, setGenStatus] = useState('')
   const [elapsed, setElapsed] = useState(0)
   const [genError, setGenError] = useState('')
   const [slug, setSlug] = useState('')
@@ -68,6 +76,7 @@ export default function App() {
   const ready = Boolean(settings.geminiKey && settings.githubToken)
   const repo = toRepo(settings)
   const deploying = deploy.state === 'working'
+  const inWorkspace = generating || Boolean(html)
 
   useEffect(() => {
     if (!generating) return
@@ -82,25 +91,24 @@ export default function App() {
     setSettingsOpen(false)
   }
 
-  async function onLogo(file: File | undefined) {
-    if (!file) return
-    if (file.size > 1_000_000) return alert('Please use a logo under 1 MB; it is embedded in the page.')
-    setLogo({ dataUrl: await readFile(file), mimeType: file.type || 'image/png', name: file.name })
-  }
-
   async function onGenerate() {
+    if (!description.trim() || generating) return
     if (!settings.geminiKey) return setSettingsOpen(true)
     setGenerating(true)
+    setGenStatus('')
     setGenError('')
     setDeploy({ state: 'idle' })
     try {
-      const page = await generatePage({
-        apiKey: settings.geminiKey,
-        model: settings.model,
-        description,
-        colours: colours.join(', '),
-        logo: logo && { mimeType: logo.mimeType, base64: logo.dataUrl.split(',')[1] },
-      })
+      const page = await generatePage(
+        {
+          apiKey: settings.geminiKey,
+          model: settings.model,
+          description,
+          colours: colours.join(', '),
+          logo: logo && { mimeType: logo.mimeType, base64: logo.dataUrl.split(',')[1] },
+        },
+        setGenStatus,
+      )
       setHtml(logo ? page.split(LOGO_PLACEHOLDER).join(logo.dataUrl) : page)
       if (!slug) {
         const title = page.match(/<title>([^<]*)<\/title>/i)?.[1] ?? ''
@@ -119,19 +127,27 @@ export default function App() {
     if (!settings.githubToken || !repo) return setSettingsOpen(true)
 
     try {
-      setDeploy({ state: 'working', step: 0, message: 'Checking the slug…' })
+      setDeploy({ state: 'working', step: 0, message: 'Checking the address…' })
       const sha = await existingSha(repo, slug)
       if (sha && !confirm(`"${slug}" already exists. Replace it with this page?`)) {
         return setDeploy({ state: 'idle' })
       }
       setDeploy({ state: 'working', step: 0, message: 'Committing the page…' })
       const commit = await commitPage(repo, slug, html, sha)
-      setDeploy({ state: 'working', step: 1, message: 'Waiting for the Actions run to start…' })
+      setDeploy({ state: 'working', step: 1, message: 'Waiting for GitHub Actions to start…' })
       await waitForDeploy(repo, commit, (message) => setDeploy({ state: 'working', step: 1, message }))
       setDeploy({ state: 'live', url: pageUrl(repo, slug) })
     } catch (e) {
       setDeploy({ state: 'error', message: (e as Error).message })
     }
+  }
+
+  function startOver() {
+    if (deploying) return
+    setHtml('')
+    setSlug('')
+    setGenError('')
+    setDeploy({ state: 'idle' })
   }
 
   async function copyLink(url: string) {
@@ -140,242 +156,325 @@ export default function App() {
     setTimeout(() => setCopied(false), 1500)
   }
 
-  const currentStep = deploy.state === 'live' ? 3 : deploy.state === 'working' ? deploy.step : -1
-  const address = repo && slug ? pageUrl(repo, slug).replace('https://', '') : 'preview'
+  const composer = (
+    <Composer
+      big={!inWorkspace}
+      description={description}
+      setDescription={setDescription}
+      logo={logo}
+      setLogo={setLogo}
+      colours={colours}
+      setColours={setColours}
+      generating={generating}
+      disabled={deploying}
+      hasPage={Boolean(html)}
+      onGenerate={onGenerate}
+    />
+  )
+
+  const errorBox = genError && (
+    <div className="alert">
+      <Icon.alert />
+      <span>{genError}</span>
+    </div>
+  )
 
   return (
-    <div className="app">
+    <div className={`app ${inWorkspace ? 'work' : 'home'}`}>
+      <div className="aurora" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
+      <div className="grid-bg" aria-hidden="true" />
+
       <header className="topbar">
-        <div className="brand">
+        <button className="brand" onClick={startOver} title="Start over">
           <span className="brand-mark">
             <Icon.sparkles />
           </span>
-          <div>
-            <div className="brand-name">Landing page generator</div>
-            <div className="brand-sub">Describe it, preview it, ship a link</div>
-          </div>
-        </div>
-        <button className="btn ghost" onClick={() => setSettingsOpen(true)}>
-          <span className={`dot ${ready ? 'ok' : 'warn'}`} />
-          <Icon.settings /> Settings
+          <span className="brand-name">
+            Prototype<span className="grad">.</span>
+          </span>
         </button>
+        <div className="topbar-actions">
+          {inWorkspace && (
+            <button className="btn glass" onClick={startOver} disabled={deploying || generating}>
+              <Icon.plus /> New page
+            </button>
+          )}
+          <button className="btn glass" onClick={() => setSettingsOpen(true)}>
+            <span className={`dot ${ready ? 'ok' : 'warn'}`} />
+            <Icon.settings /> Settings
+          </button>
+        </div>
       </header>
 
-      <main className="layout">
-        <aside className="panel">
-          <section className="card">
-            <div className="card-head">
-              <span className="step">1</span>
-              <h2>Describe your page</h2>
-            </div>
-            <textarea
-              rows={7}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="A landing page for a neighbourhood coffee roaster that sells monthly bean subscriptions. Warm, minimal, with a big hero and a pricing section…"
-            />
-            <p className="hint">Mention Arabic or Urdu to get a right-to-left page.</p>
-          </section>
-
-          <section className="card">
-            <div className="card-head">
-              <span className="step">2</span>
-              <h2>Brand</h2>
-              <span className="badge">Optional</span>
-            </div>
-
-            <span className="label">Logo</span>
-            {logo ? (
-              <div className="file">
-                <img src={logo.dataUrl} alt="" />
-                <span className="file-name">{logo.name}</span>
-                <button className="icon-btn" title="Remove logo" onClick={() => setLogo(null)}>
-                  <Icon.x />
-                </button>
-              </div>
-            ) : (
-              <label className="dropzone">
-                <Icon.upload />
-                <span>
-                  <strong>Upload a logo</strong>
-                  <small>PNG, SVG or JPG, under 1 MB</small>
-                </span>
-                <input type="file" accept="image/*" hidden onChange={(e) => onLogo(e.target.files?.[0])} />
-              </label>
-            )}
-
-            <span className="label">Colours</span>
-            <div className="swatches">
-              {colours.map((c, i) => (
-                <div className="swatch" key={i}>
-                  <input
-                    type="color"
-                    value={c}
-                    onChange={(e) => setColours(colours.map((x, j) => (j === i ? e.target.value : x)))}
-                  />
-                  <code>{c.toUpperCase()}</code>
-                  <button
-                    className="icon-btn"
-                    title="Remove colour"
-                    onClick={() => setColours(colours.filter((_, j) => j !== i))}
-                  >
-                    <Icon.x />
-                  </button>
-                </div>
-              ))}
-              {colours.length < SUGGESTED_COLOURS.length && (
-                <button className="swatch add" onClick={() => setColours([...colours, SUGGESTED_COLOURS[colours.length]])}>
-                  <Icon.plus /> Add colour
-                </button>
-              )}
-            </div>
-          </section>
-
-          <button className="btn primary lg" onClick={onGenerate} disabled={generating || deploying || !description.trim()}>
-            {generating ? (
-              <>
-                <span className="spinner" /> Generating… {elapsed}s
-              </>
-            ) : (
-              <>
-                <Icon.sparkles /> {html ? 'Regenerate' : 'Generate page'}
-              </>
-            )}
-          </button>
-          {genError && (
-            <div className="alert">
-              <Icon.alert /> <span>{genError}</span>
-            </div>
-          )}
-
-          {html && (
-            <section className="card">
-              <div className="card-head">
-                <span className="step">3</span>
-                <h2>Deploy</h2>
-              </div>
-              <span className="label">Page address</span>
-              <div className="addon-input">
-                <span className="addon">{repo ? `…/${repo.name}/` : '/'}</span>
-                <input
-                  value={slug}
-                  onChange={(e) => setSlug(e.target.value.toLowerCase())}
-                  disabled={deploying}
-                  spellCheck={false}
-                />
-              </div>
-
-              <button className="btn primary" onClick={onDeploy} disabled={generating || deploying}>
-                {deploying ? (
-                  <>
-                    <span className="spinner" /> Deploying…
-                  </>
-                ) : (
-                  <>
-                    <Icon.rocket /> {deploy.state === 'live' ? 'Deploy again' : 'Deploy'}
-                  </>
-                )}
-              </button>
-
-              {currentStep >= 0 && (
-                <ol className="progress">
-                  {DEPLOY_STEPS.map((label, i) => {
-                    const done = i < currentStep || currentStep === 3
-                    return (
-                      <li key={label} className={done ? 'done' : i === currentStep ? 'active' : ''}>
-                        <span className="progress-dot">{done ? <Icon.check /> : i + 1}</span>
-                        {label}
-                      </li>
-                    )
-                  })}
-                </ol>
-              )}
-              {deploy.state === 'working' && <p className="hint">{deploy.message}</p>}
-              {deploy.state === 'error' && (
-                <div className="alert">
-                  <Icon.alert /> <span>{deploy.message}</span>
-                </div>
-              )}
-              {deploy.state === 'live' && (
-                <div className="live">
-                  <div className="live-title">
-                    <Icon.check /> Your page is live
-                  </div>
-                  <a href={deploy.url} target="_blank" rel="noreferrer">
-                    {deploy.url}
-                  </a>
-                  <div className="live-actions">
-                    <a className="btn small" href={deploy.url} target="_blank" rel="noreferrer">
-                      <Icon.external /> Open
-                    </a>
-                    <button className="btn small ghost" onClick={() => copyLink(deploy.url)}>
-                      <Icon.copy /> {copied ? 'Copied' : 'Copy link'}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </section>
-          )}
-        </aside>
-
-        <section className="stage">
-          <div className="stage-bar">
-            <span className="stage-title">Preview</span>
-            <div className="segmented">
-              <button className={device === 'desktop' ? 'on' : ''} onClick={() => setDevice('desktop')}>
-                <Icon.monitor /> Desktop
-              </button>
-              <button className={device === 'mobile' ? 'on' : ''} onClick={() => setDevice('mobile')}>
-                <Icon.phone /> Mobile
-              </button>
-            </div>
+      {!inWorkspace ? (
+        <main className="hero">
+          <div className="pill">
+            <Icon.sparkles /> Gemini writes it · GitHub Pages hosts it
           </div>
+          <h1>
+            Turn an idea into a <em className="grad">live landing page</em>
+          </h1>
+          <p className="lead">Describe it in a sentence. Preview it in seconds. Share a link in a minute.</p>
+          {composer}
+          {errorBox}
+          <div className="examples">
+            <span>Try:</span>
+            {EXAMPLES.map((ex) => (
+              <button key={ex.label} className="chip" onClick={() => setDescription(ex.text)}>
+                {ex.label}
+                <Icon.arrowUpRight />
+              </button>
+            ))}
+          </div>
+          {!ready && (
+            <button className="setup-hint" onClick={() => setSettingsOpen(true)}>
+              <Icon.key /> Add your Gemini key and GitHub token to get started
+              <Icon.arrowRight />
+            </button>
+          )}
+        </main>
+      ) : (
+        <main className="workspace">
+          <aside className="side">
+            <div className="side-label">Prompt</div>
+            {composer}
+            {errorBox}
 
-          <div className={`browser ${device}`}>
-            <div className="browser-bar">
-              <span className="lights">
-                <i />
-                <i />
-                <i />
-              </span>
-              <span className="address">
-                <Icon.lock /> {address}
-              </span>
-            </div>
-            <div className="browser-body">
-              {html && <iframe title="Preview" sandbox="allow-scripts" srcDoc={html} className={generating ? 'dim' : ''} />}
-              {generating && !html && (
-                <div className="skeleton">
-                  <div className="sk sk-nav" />
-                  <div className="sk sk-hero" />
-                  <div className="sk-row">
-                    <div className="sk" />
-                    <div className="sk" />
-                    <div className="sk" />
-                  </div>
-                  <p>Gemini is writing your page… usually 20–60 seconds.</p>
-                </div>
-              )}
-              {generating && html && (
-                <div className="overlay">
-                  <span className="spinner dark" /> Regenerating…
-                </div>
-              )}
-              {!generating && !html && (
-                <div className="empty">
-                  <span className="empty-icon">
-                    <Icon.layout />
+            {html && !generating && (
+              <section className="deploy">
+                <div className="deploy-head">
+                  <span className="deploy-icon">
+                    <Icon.rocket />
                   </span>
-                  <h3>Your page will appear here</h3>
-                  <p>Describe what you need on the left and hit Generate.</p>
+                  <div>
+                    <h2>Publish</h2>
+                    <p>Gets its own link on GitHub Pages.</p>
+                  </div>
                 </div>
-              )}
+
+                <div className="addon-input">
+                  <span className="addon">{repo ? `/${repo.name}/` : "/"}</span>
+                  <input
+                    value={slug}
+                    onChange={(e) => setSlug(e.target.value.toLowerCase())}
+                    disabled={deploying}
+                    spellCheck={false}
+                    aria-label="Page address"
+                  />
+                </div>
+
+                <button className="btn primary block" onClick={onDeploy} disabled={deploying}>
+                  {deploying ? (
+                    <>
+                      <span className="spinner" /> Publishing…
+                    </>
+                  ) : (
+                    <>
+                      <Icon.rocket /> {deploy.state === 'live' ? 'Publish again' : 'Publish page'}
+                    </>
+                  )}
+                </button>
+
+                {(deploy.state === 'working' || deploy.state === 'live') && (
+                  <ol className="progress">
+                    {DEPLOY_STEPS.map((label, i) => {
+                      const current = deploy.state === 'live' ? 3 : deploy.step
+                      const done = i < current || current === 3
+                      return (
+                        <li key={label} className={done ? 'done' : i === current ? 'active' : ''}>
+                          <span className="progress-dot">{done ? <Icon.check /> : i + 1}</span>
+                          {label}
+                        </li>
+                      )
+                    })}
+                  </ol>
+                )}
+                {deploy.state === 'working' && <p className="muted small">{deploy.message}</p>}
+                {deploy.state === 'error' && (
+                  <div className="alert">
+                    <Icon.alert />
+                    <span>{deploy.message}</span>
+                  </div>
+                )}
+                {deploy.state === 'live' && (
+                  <div className="live">
+                    <div className="live-title">
+                      <span className="live-pulse" /> Live now
+                    </div>
+                    <a href={deploy.url} target="_blank" rel="noreferrer" className="live-url">
+                      {deploy.url.replace('https://', '')}
+                    </a>
+                    <div className="live-actions">
+                      <a className="btn glass small" href={deploy.url} target="_blank" rel="noreferrer">
+                        <Icon.external /> Open
+                      </a>
+                      <button className="btn glass small" onClick={() => copyLink(deploy.url)}>
+                        {copied ? <Icon.check /> : <Icon.copy />} {copied ? 'Copied' : 'Copy link'}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </section>
+            )}
+          </aside>
+
+          <section className="canvas">
+            <div className="canvas-bar">
+              <div className="segmented">
+                <button className={device === 'desktop' ? 'on' : ''} onClick={() => setDevice('desktop')}>
+                  <Icon.monitor /> Desktop
+                </button>
+                <button className={device === 'mobile' ? 'on' : ''} onClick={() => setDevice('mobile')}>
+                  <Icon.phone /> Mobile
+                </button>
+              </div>
             </div>
-          </div>
-        </section>
-      </main>
+
+            <div className={`browser ${device}`}>
+              <div className="browser-bar">
+                <span className="lights">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span className="address">
+                  <Icon.lock />
+                  {repo && slug ? pageUrl(repo, slug).replace('https://', '') : 'your-page'}
+                </span>
+              </div>
+              <div className="browser-body">
+                {html && <iframe title="Preview" sandbox="allow-scripts" srcDoc={html} className={generating ? 'dim' : ''} />}
+                {generating && (
+                  <div className={`building ${html ? 'over' : ''}`}>
+                    <div className="orb">
+                      <span />
+                      <Icon.sparkles />
+                    </div>
+                    <h3>{html ? 'Rebuilding your page' : 'Building your page'}</h3>
+                    <p>{genStatus || 'Gemini is writing the layout, copy and styles…'}</p>
+                    <span className="timer">{elapsed}s</span>
+                    {!html && (
+                      <div className="ghost-page">
+                        <i className="g-nav" />
+                        <i className="g-hero" />
+                        <i className="g-line" />
+                        <i className="g-line short" />
+                        <div className="g-row">
+                          <i />
+                          <i />
+                          <i />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+        </main>
+      )}
 
       {settingsOpen && <SettingsDialog initial={settings} onSave={saveSettings} onClose={() => setSettingsOpen(false)} />}
+    </div>
+  )
+}
+
+function Composer(props: {
+  big: boolean
+  description: string
+  setDescription: (s: string) => void
+  logo: Logo | null
+  setLogo: (l: Logo | null) => void
+  colours: string[]
+  setColours: (c: string[]) => void
+  generating: boolean
+  disabled: boolean
+  hasPage: boolean
+  onGenerate: () => void
+}) {
+  const { description, setDescription, logo, setLogo, colours, setColours, generating } = props
+  const fileRef = useRef<HTMLInputElement>(null)
+
+  async function onLogo(file: File | undefined) {
+    if (!file) return
+    if (file.size > 1_000_000) return alert('Please use a logo under 1 MB; it is embedded in the page.')
+    setLogo({ dataUrl: await readFile(file), mimeType: file.type || 'image/png', name: file.name })
+  }
+
+  return (
+    <div className={`composer ${props.big ? 'big' : ''}`}>
+      <textarea
+        value={description}
+        onChange={(e) => setDescription(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) props.onGenerate()
+        }}
+        rows={props.big ? 4 : 7}
+        placeholder="Describe the landing page you want: what it's for, who it's for, and the vibe…"
+        disabled={generating || props.disabled}
+      />
+      <div className="composer-bar">
+        <div className="composer-tools">
+          {logo ? (
+            <span className="tool-chip">
+              <img src={logo.dataUrl} alt="" />
+              <span className="tool-chip-name">{logo.name}</span>
+              <button title="Remove logo" onClick={() => setLogo(null)}>
+                <Icon.x />
+              </button>
+            </span>
+          ) : (
+            <button className="tool" onClick={() => fileRef.current?.click()} title="Add a logo (optional)">
+              <Icon.image /> Logo
+            </button>
+          )}
+          <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => onLogo(e.target.files?.[0])} />
+
+          <span className="tool-colours">
+            {colours.map((c, i) => (
+              <span className="colour" key={i} style={{ background: c }} title={c}>
+                <input
+                  type="color"
+                  value={c}
+                  onChange={(e) => setColours(colours.map((x, j) => (j === i ? e.target.value : x)))}
+                />
+                <button
+                  title="Remove colour"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    setColours(colours.filter((_, j) => j !== i))
+                  }}
+                >
+                  <Icon.x />
+                </button>
+              </span>
+            ))}
+            {colours.length < SUGGESTED_COLOURS.length && (
+              <button
+                className="tool"
+                onClick={() => setColours([...colours, SUGGESTED_COLOURS[colours.length]])}
+                title="Add a brand colour (optional)"
+              >
+                <Icon.palette /> {colours.length ? '' : 'Colours'}
+              </button>
+            )}
+          </span>
+        </div>
+
+        <button
+          className="btn primary go"
+          onClick={props.onGenerate}
+          disabled={generating || props.disabled || !description.trim()}
+          title="Ctrl/⌘ + Enter"
+        >
+          {generating ? <span className="spinner" /> : <Icon.sparkles />}
+          {generating ? 'Generating' : props.hasPage ? 'Regenerate' : 'Generate'}
+        </button>
+      </div>
     </div>
   )
 }
@@ -407,20 +506,23 @@ function SettingsDialog({
         }}
       >
         <div className="dialog-head">
-          <h2>Settings</h2>
+          <span className="deploy-icon">
+            <Icon.key />
+          </span>
+          <div>
+            <h2>Settings</h2>
+            <p className="muted small">Kept in this browser only. Sent only to Gemini and GitHub.</p>
+          </div>
           <button type="button" className="icon-btn" onClick={onClose} title="Close">
             <Icon.x />
           </button>
         </div>
-        <p className="hint">
-          <Icon.lock /> Your keys are kept in this browser's local storage and only sent to Gemini and GitHub.
-        </p>
 
         <label className="field">
           <span className="label">
             Gemini API key
             <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">
-              Get one
+              Get one <Icon.arrowUpRight />
             </a>
           </span>
           <input type="password" value={s.geminiKey} onChange={set('geminiKey')} autoComplete="off" autoFocus />
@@ -430,11 +532,11 @@ function SettingsDialog({
           <span className="label">
             GitHub token
             <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">
-              Create one
+              Create one <Icon.arrowUpRight />
             </a>
           </span>
           <input type="password" value={s.githubToken} onChange={set('githubToken')} autoComplete="off" />
-          <small className="hint">Fine-grained, this repo only: Contents read & write, Actions read.</small>
+          <small className="muted small">Fine-grained, this repo only: Contents read &amp; write, Actions read.</small>
         </label>
 
         <details className="advanced">
@@ -450,11 +552,11 @@ function SettingsDialog({
         </details>
 
         <div className="dialog-actions">
-          <button type="button" className="btn ghost" onClick={onClose}>
+          <button type="button" className="btn glass" onClick={onClose}>
             Cancel
           </button>
           <button type="submit" className="btn primary">
-            Save
+            Save settings
           </button>
         </div>
       </form>
