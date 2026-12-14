@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TerraRoast | Specialty Coffee Subscription</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#3e2723',
+                            light: '#b57f49',
+                            bg: '#fdfbf7',
+                            card: '#f4ede2',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-brand-bg text-[#3e2723] antialiased selection:bg-[#b57f49] selection:text-white">
+
+    <!-- Header -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-[#fdfbf7]/90 backdrop-blur-md border-b border-[#3e2723]/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <a href="#" class="text-2xl font-serif font-bold tracking-wider text-brand-dark">
+                TERRAROAST
+            </a>
+            
+            <nav class="hidden md:flex items-center space-x-8 text-sm font-medium tracking-wide">
+                <a href="#how-it-works" class="hover:text-brand-light transition-colors">How It Works</a>
+                <a href="#origins" class="hover:text-brand-light transition-colors">Single Origins</a>
+                <a href="#pricing" class="hover:text-brand-light transition-colors">Subscriptions</a>
+                <a href="#sustainability" class="hover:text-brand-light transition-colors">Sustainability</a>
+            </nav>
+
+            <div class="hidden md:flex items-center space-x-4">
+                <a href="#pricing" class="bg-brand-dark text-white px-5 py-2.5 rounded-full text-sm font-medium tracking-wide hover:bg-brand-light transition-colors">
+                    Start Tasting
+                </a>
+            </div>
+
+            <!-- Mobile menu button -->
+            <button id="menu-btn" class="md:hidden text-brand-dark focus:outline-none">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-[#fdfbf7] border-b border-[#3e2723]/10 px-4 pt-2 pb-6 space-y-3">
+            <a href="#how-it-works" class="block py-2 text-base font-medium">How It Works</a>
+            <a href="#origins" class="block py-2 text-base font-medium">Single Origins</a>
+            <a href="#pricing" class="block py-2 text-base font-medium">Subscriptions</a>
+            <a href="#sustainability" class="block py-2 text-base font-medium">Sustainability</a>
+            <div class="pt-4">
+                <a href="#pricing" class="block text-center w-full bg-brand-dark text-white py-3 rounded-full font-medium">
+                    Start Tasting
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="pt-32 pb-20 md:pt-44 md:pb-32 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-8 items-center">
+                <div class="space-y-6 text-center lg:text-left">
+                    <span class="inline-block bg-[#b57f49]/10 text-brand-light text-xs font-semibold uppercase tracking-widest px-3.5 py-1.5 rounded-full">
+                        Curated Monthly Micro-Lots
+                    </span>
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold leading-tight tracking-tight text-brand-dark">
+                        Exceptional coffee, <br>delivered to your door.
+                    </h1>
+                    <p class="text-lg text-brand-dark/80 max-w-xl mx-auto lg:mx-0 font-light leading-relaxed">
+                        Discover rare single-origin beans roasted to order in small batches. Sourced ethically from high-altitude farms and shipped at peak freshness.
+                    </p>
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4">
+                        <a href="#pricing" class="w-full sm:w-auto bg-brand-dark text-white px-8 py-4 rounded-full font-medium tracking-wide hover:bg-brand-light transition-colors text-center shadow-lg shadow-brand-dark/10">
+                            Choose Your Plan
+                        </a>
+                        <a href="#how-it-works" class="w-full sm:w-auto border border-brand-dark/20 text-brand-dark px-8 py-4 rounded-full font-medium tracking-wide hover:border-brand-dark transition-colors text-center">
+                            Explore Process
+                        </a>
+                    </div>
+                    <p class="text-xs text-brand-dark/60 pt-2">Free shipping on all recurring subscriptions. Pause or cancel anytime.</p>
+                </div>
+                
+                <div class="relative flex justify-center">
+                    <div class="absolute -inset-4 bg-[#b57f49]/15 rounded-full filter blur-2xl -z-10"></div>
+                    <img src="https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&q=80&w=800" alt="Bag of TerraRoast specialty coffee with fresh beans" class="rounded-2xl shadow-2xl max-w-md w-full object-cover aspect-[4/5] border border-white/50">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Social Proof / Marquee style intro -->
+    <section class="border-y border-[#3e2723]/10 bg-brand-card/40 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-xs font-semibold uppercase tracking-widest text-brand-light mb-6">Featured in Coffee Culture & Sustainable Living</p>
+            <div class="flex flex-wrap justify-center items-center gap-8 md:gap-16 opacity-65 text-brand-dark font-serif text-lg tracking-wider">
+                <span>THE DAILY CUP</span>
+                <span>ARTISAN ROAST</span>
+                <span>BEAN & LEAF</span>
+                <span>SUSTAINED LIFE</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-16 space-y-4">
+                <h2 class="text-3xl md:text-4xl font-serif font-bold">How TerraRoast Works</h2>
+                <p class="text-brand-dark/80 font-light">Three simple steps to upgrading your daily morning ritual.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Step 1 -->
+                <div class="bg-brand-card p-8 rounded-2xl border border-[#3e2723]/10 space-y-4 relative">
+                    <span class="text-4xl font-serif font-bold text-brand-light/40 absolute top-4 right-6">01</span>
+                    <h3 class="text-xl font-serif font-bold pt-4">Select Your Profile</h3>
+                    <p class="text-brand-dark/70 font-light text-sm leading-relaxed">
+                        Choose between fruity & floral lights, rich & chocolatey mediums, or bold dark roasts. Whole bean or ground for your setup.
+                    </p>
+                </div>
+                <!-- Step 2 -->
+                <div class="bg-brand-card p-8 rounded-2xl border border-[#3e2723]/10 space-y-4 relative">
+                    <span class="text-4xl font-serif font-bold text-brand-light/40 absolute top-4 right-6">02</span>
+                    <h3 class="text-xl font-serif font-bold pt-4">We Roast to Order</h3>
+                    <p class="text-brand-dark/70 font-light text-sm leading-relaxed">
+                        Our master roasters craft small batches every Tuesday. Beans are immediately packaged with one-way valves to lock in freshness.
+                    </p>
+                </div>
+                <!-- Step 3 -->
+                <div class="bg-brand-card p-8 rounded-2xl border border-[#3e2723]/10 space-y-4 relative">
+                    <span class="text-4xl font-serif font-bold text-brand-light/40 absolute top-4 right-6">03</span>
+                    <h3 class="text-xl font-serif font-bold pt-4">Brew & Enjoy</h3>
+                    <p class="text-brand-dark/70 font-light text-sm leading-relaxed">
+                        Arriving at your mailbox just days post-roast. Open, grind, brew, and experience single-origin perfection at home.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Origins / Featured Product Showcase -->
+    <section id="origins" class="py-24 bg-brand-card/30 border-y border-[#3e2723]/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="order-2 lg:order-1 grid grid-cols-2 gap-4">
+                    <img src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&q=80&w=600" alt="Pour over coffee brewing" class="rounded-xl shadow-md w-full object-cover aspect-[3/4]">
+                    <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&q=80&w=600" alt="Coffee beans texture" class="rounded-xl shadow-md w-full object-cover aspect-[3/4] mt-8">
+                </div>
+                <div class="order-1 lg:order-2 space-y-6">
+                    <span class="text-brand-light text-xs font-semibold uppercase tracking-widest">This Month's Spotlight</span>
+                    <h2 class="text-3xl md:text-4xl font-serif font-bold">Yirgacheffe Micro-Lot, Ethiopia</h2>
+                    <p class="text-brand-dark/80 font-light leading-relaxed">
+                        Grown at 2,000 meters above sea level by independent farming collectives. Naturally processed to highlight complex flavor notes that transform as the cup cools.
+                    </p>
+                    <div class="grid grid-cols-2 gap-4 pt-2 border-y border-[#3e2723]/10 py-6">
+                        <div>
+                            <span class="block text-xs uppercase tracking-wider text-brand-dark/60 font-medium">Flavor Notes</span>
+                            <span class="font-serif font-medium text-lg text-brand-dark">Jasmine, Bergamot, Peach</span>
+                        </div>
+                        <div>
+                            <span class="block text-xs uppercase tracking-wider text-brand-dark/60 font-medium">Process</span>
+                            <span class="font-serif font-medium text-lg text-brand-dark">Washed / Sunlight Dried</span>
+                        </div>
+                    </div>
+                    <a href="#pricing" class="inline-block bg-brand-dark text-white px-8 py-3.5 rounded-full font-medium tracking-wide hover:bg-brand-light transition-colors">
+                        Get This Batch
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing / Subscriptions -->
+    <section id="pricing" class="py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-16 space-y-4">
+                <h2 class="text-3xl md:text-4xl font-serif font-bold">Flexible Subscription Plans</h2>
+                <p class="text-brand-dark/80 font-light">Select your quantity. Change preferences, pause shipments, or cancel with a single click.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
+                <!-- Tier 1 -->
+                <div class="bg-brand-card rounded-2xl p-8 border border-[#3e2723]/10 flex flex-col justify-between">
+                    <div>
+                        <div class="text-xs uppercase tracking-widest text-brand-light font-semibold mb-2">The Explorer</div>
+                        <h3 class="text-2xl font-serif font-bold mb-4">1 Bag / Month</h3>
+                        <p class="text-brand-dark/70 text-sm font-light mb-6">Perfect for single coffee drinkers who enjoy one quality cup every morning.</p>
+                        <div class="text-4xl font-serif font-bold mb-6">$18 <span class="text-sm font-sans font-normal text-brand-dark/60">/ month</span></div>
+                        <ul class="space-y-3 text-sm text-brand-dark/80 mb-8 font-light">
+                            <li class="flex items-center gap-2">✓ 12 oz bag of fresh roast</li>
+                            <li class="flex items-center gap-2">✓ Free standard shipping</li>
+                            <li class="flex items-center gap-2">✓ Member tasting notes card</li>
+                        </ul>
+                    </div>
+                    <a href="#" class="block text-center bg-brand-dark text-white py-3 rounded-full font-medium hover:bg-brand-light transition-colors">
+                        Select Explorer
+                    </a>
+                </div>
+
+                <!-- Tier 2 (Featured) -->
+                <div class="bg-brand-dark text-white rounded-2xl p-8 border border-brand-dark flex flex-col justify-between relative shadow-xl">
+                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-light text-white text-xs uppercase tracking-widest px-3 py-1 rounded-full font-semibold">
+                        Most Popular
+                    </div>
+                    <div>
+                        <div class="text-xs uppercase tracking-widest text-brand-light font-semibold mb-2">The Connoisseur</div>
+                        <h3 class="text-2xl font-serif font-bold mb-4">2 Bags / Month</h3>
+                        <p class="text-white/80 text-sm font-light mb-6">Our flagship subscription. Explore two distinct single-origins side-by-side each month.</p>
+                        <div class="text-4xl font-serif font-bold mb-6">$32 <span class="text-sm font-sans font-normal text-white/60">/ month</span></div>
+                        <ul class="space-y-3 text-sm text-white/80 mb-8 font-light">
+                            <li class="flex items-center gap-2">✓ Two 12 oz bags of fresh roast</li>
+                            <li class="flex items-center gap-2">✓ Priority shipping included</li>
+                            <li class="flex items-center gap-2">✓ Exclusive micro-lot access</li>
+                            <li class="flex items-center gap-2">✓ Free stainless steel scoop</li>
+                        </ul>
+                    </div>
+                    <a href="#" class="block text-center bg-brand-light text-white py-3 rounded-full font-medium hover:bg-white hover:text-brand-dark transition-colors">
+                        Select Connoisseur
+                    </a>
+                </div>
+
+                <!-- Tier 3 -->
+                <div class="bg-brand-card rounded-2xl p-8 border border-[#3e2723]/10 flex flex-col justify-between">
+                    <div>
+                        <div class="text-xs uppercase tracking-widest text-brand-light font-semibold mb-2">The Household</div>
+                        <h3 class="text-2xl font-serif font-bold mb-4">3 Bags / Month</h3>
+                        <p class="text-brand-dark/70 text-sm font-light mb-6">Designed for couples, families, or offices where great coffee disappears fast.</p>
+                        <div class="text-4xl font-serif font-bold mb-6">$45 <span class="text-sm font-sans font-normal text-brand-dark/60">/ month</span></div>
+                        <ul class="space-y-3 text-sm text-brand-dark/80 mb-8 font-light">
+                            <li class="flex items-center gap-2">✓ Three 12 oz bags of fresh roast</li>
+                            <li class="flex items-center gap-2">✓ Free priority shipping</li>
+                            <li class="flex items-center gap-2">✓ VIP customer support</li>
+                        </ul>
+                    </div>
+                    <a href="#" class="block text-center bg-brand-dark text-white py-3 rounded-full font-medium hover:bg-brand-light transition-colors">
+                        Select Household
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sustainability Section -->
+    <section id="sustainability" class="py-24 bg-brand-card/40 border-y border-[#3e2723]/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="space-y-6">
+                    <span class="text-brand-light text-xs font-semibold uppercase tracking-widest">Ethical Sourcing</span>
+                    <h2 class="text-3xl md:text-4xl font-serif font-bold">Rooted in fair partnerships & sustainability.</h2>
+                    <p class="text-brand-dark/80 font-light leading-relaxed">
+                        We believe exceptional coffee starts with respect for the land and the hands that harvest it. We pay well above Fair Trade minimums directly to our farm partners, ensuring generational sustainability in coffee-growing communities.
+                    </p>
+                    <div class="space-y-4 pt-2">
+                        <div class="flex items-start gap-3">
+                            <div class="w-6 h-6 rounded-full bg-brand-light/20 flex items-center justify-center text-brand-light font-bold text-xs mt-1">✓</div>
+                            <div>
+                                <h4 class="font-serif font-bold">100% Compostable Bags</h4>
+                                <p class="text-sm text-brand-dark/70 font-light">Our packaging breaks down naturally without leaving microplastics behind.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="w-6 h-6 rounded-full bg-brand-light/20 flex items-center justify-center text-brand-light font-bold text-xs mt-1">✓</div>
+                            <div>
+                                <h4 class="font-serif font-bold">Direct-Trade Relationships</h4>
+                                <p class="text-sm text-brand-dark/70 font-light">Working closely with independent estates to foster long-term prosperity.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <img src="https://images.unsplash.com/photo-1611854779393-1b2da9d400fe?auto=format&fit=crop&q=80&w=800" alt="Coffee farm landscape" class="rounded-2xl shadow-xl w-full object-cover aspect-[4/3]">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-brand-dark text-[#fdfbf7] py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-10">
+            <div class="space-y-4 md:col-span-1">
+                <span class="text-2xl font-serif font-bold tracking-wider text-white">TERRAROAST</span>
+                <p class="text-sm text-white/70 font-light">
+                    Specialty coffee roasters dedicated to small-batch single origins and sustainable farming practices.
+                </p>
+            </div>
+
+            <div>
+                <h4 class="font-serif font-bold text-white mb-4">Navigation</h4>
+                <ul class="space-y-2 text-sm text-white/70 font-light">
+                    <li><a href="#how-it-works" class="hover:text-white transition-colors">How It Works</a></li>
+                    <li><a href="#origins" class="hover:text-white transition-colors">Single Origins</a></li>
+                    <li><a href="#pricing" class="hover:text-white transition-colors">Subscriptions</a></li>
+                    <li><a href="#sustainability" class="hover:text-white transition-colors">Sustainability</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-serif font-bold text-white mb-4">Support</h4>
+                <ul class="space-y-2 text-sm text-white/70 font-light">
+                    <li><a href="#" class="hover:text-white transition-colors">FAQ</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors">Shipping & Returns</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors">Customer Portal</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors">Contact Us</a></li>
+                </ul>
+            </div>
+
+            <div class="space-y-4">
+                <h4 class="font-serif font-bold text-white">Stay Connected</h4>
+                <p class="text-sm text-white/70 font-light">Subscribe for brew guides, drop announcements, and coffee lore.</p>
+                <form class="flex gap-2" onsubmit="event.preventDefault();">
+                    <input type="email" placeholder="Your email address" class="bg-white/10 px-4 py-2 rounded-full text-sm text-white placeholder-white/50 focus:outline-none focus:ring-1 focus:ring-brand-light w-full">
+                    <button type="submit" class="bg-brand-light text-white px-5 py-2 rounded-full text-sm font-medium hover:bg-white hover:text-brand-dark transition-colors">Join</button>
+                </form>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-8 border-t border-white/10 text-center text-xs text-white/50 font-light">
+            &copy; 2026 TerraRoast Coffee Co. All rights reserved. Fictional marketing placeholder.
+        </div>
+    </footer>
+
+    <!-- Mobile Menu Toggle Script -->
+    <script>
+        const btn = document.getElementById('menu-btn');
+        const menu = document.getElementById('mobile-menu');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu when clicking a link
+        menu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                menu.classList.add('hidden');
+            });
+        });
+    </script>
+</body>
+</html>
