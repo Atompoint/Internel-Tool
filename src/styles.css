@@ -324,3 +324,11 @@ button { font: inherit; color: inherit; }
 .colour-draft .tool:disabled { opacity: 0.4; cursor: not-allowed; }
 .tool.icon { padding: 0 7px; }
 .tool.icon svg { width: 13px; height: 13px; }
+
+/* Composer bar: never let the tools run under the Generate button */
+.composer-bar { flex-wrap: wrap; }
+.composer-tools { flex: 1 1 auto; }
+.btn.go { margin-left: auto; }
+/* Narrow sidebar: tools on one row, full-width button below */
+.side .composer-bar { flex-direction: column; align-items: stretch; }
+.side .btn.go { width: 100%; margin-left: 0; }
