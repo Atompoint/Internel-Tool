@@ -14,7 +14,7 @@ Output rules:
 - If a logo is provided, use it in the header (and footer if it fits) as <img src="${LOGO_PLACEHOLDER}" alt="Logo">, with exactly that src. Otherwise use a simple text wordmark.
 - If the description asks for Arabic or Urdu, write the copy in that language and set <html lang="ar"|"ur" dir="rtl">; lay out for right-to-left.`
 
-const MODEL = 'gemini-3.5-flash'
+const MODEL = 'gemini-3.5-flash-lite'
 
 export interface GenerateInput {
   apiKey: string
