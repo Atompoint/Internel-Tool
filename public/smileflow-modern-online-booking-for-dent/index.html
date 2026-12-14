@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DentFlow - Modern Online Booking for Dental Clinics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#ebf5f5] text-[#1b365d] antialiased selection:bg-[#67b7b2] selection:text-white">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-[#ebf5f5] shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <a href="#" class="text-2xl font-black tracking-tight text-[#1b365d]">
+                    Dent<span class="text-[#1d7874]">Flow</span>
+                </a>
+            </div>
+            
+            <nav class="hidden md:flex items-center gap-8 font-medium text-sm text-[#1b365d]/80">
+                <a href="#features" class="hover:text-[#1d7874] transition-colors">Features</a>
+                <a href="#benefits" class="hover:text-[#1d7874] transition-colors">Why DentFlow</a>
+                <a href="#pricing" class="hover:text-[#1d7874] transition-colors">Pricing</a>
+                <a href="#faq" class="hover:text-[#1d7874] transition-colors">FAQ</a>
+            </nav>
+
+            <div class="hidden md:flex items-center gap-4">
+                <a href="#pricing" class="text-sm font-semibold text-[#1b365d] hover:text-[#1d7874] transition-colors px-4 py-2">Sign In</a>
+                <a href="#pricing" class="bg-[#1d7874] hover:bg-[#165d5a] text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-sm transition-all">Start Free Trial</a>
+            </div>
+
+            <button id="menu-btn" class="md:hidden p-2 text-[#1b365d]">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/></svg>
+            </button>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden px-4 pt-2 pb-6 border-b border-[#ebf5f5] bg-white">
+            <div class="flex flex-col gap-3 font-medium">
+                <a href="#features" class="py-2 text-[#1b365d]">Features</a>
+                <a href="#benefits" class="py-2 text-[#1b365d]">Why DentFlow</a>
+                <a href="#pricing" class="py-2 text-[#1b365d]">Pricing</a>
+                <a href="#faq" class="py-2 text-[#1b365d]">FAQ</a>
+                <div class="pt-4 flex flex-col gap-2">
+                    <a href="#pricing" class="w-full text-center py-2.5 rounded-xl border border-[#1b365d]/20 text-[#1b365d] font-semibold">Sign In</a>
+                    <a href="#pricing" class="w-full text-center py-2.5 rounded-xl bg-[#1d7874] text-white font-semibold">Start Free Trial</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="pt-16 pb-24 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#67b7b2]/20 text-[#1d7874] text-xs font-semibold uppercase tracking-wider">
+                        <span class="w-2 h-2 rounded-full bg-[#1d7874]"></span>
+                        Next-Gen Practice Management
+                    </div>
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-[#1b365d] tracking-tight leading-none">
+                        Effortless Online Booking for Modern <span class="text-[#1d7874]">Dental Clinics</span>
+                    </h1>
+                    <p class="text-lg text-[#1b365d]/80 max-w-2xl mx-auto lg:mx-0">
+                        Stop missing calls and wasting time on the phone. Let your patients book appointments 24/7 with a seamless, intuitive scheduling experience designed specifically for dental practices.
+                    </p>
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                        <a href="#pricing" class="w-full sm:w-auto bg-[#1d7874] hover:bg-[#165d5a] text-white font-bold px-8 py-4 rounded-xl shadow-lg shadow-[#1d7874]/20 transition-all text-center">
+                            Get Started Free for 14 Days
+                        </a>
+                        <a href="#features" class="w-full sm:w-auto bg-white border border-[#1b365d]/10 hover:bg-[#ebf5f5] text-[#1b365d] font-semibold px-8 py-4 rounded-xl transition-all text-center">
+                            See How It Works
+                        </a>
+                    </div>
+                    <p class="text-xs text-[#1b365d]/60 pt-2">No credit card required. Setup takes less than 5 minutes.</p>
+                </div>
+                <div class="lg:col-span-5 relative">
+                    <div class="relative mx-auto max-w-md lg:max-w-none">
+                        <div class="absolute -inset-4 bg-gradient-to-r from-[#1d7874] to-[#67b7b2] rounded-3xl opacity-20 blur-xl"></div>
+                        <img src="https://picsum.photos/seed/dentalbooking/600/500" alt="DentFlow Dashboard Preview" class="relative rounded-2xl shadow-2xl border border-white/40 w-full object-cover">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Logo Cloud / Trust -->
+    <section class="py-12 bg-white border-y border-[#ebf5f5]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-xs font-bold uppercase tracking-widest text-[#1b365d]/60 mb-6">Trusted by 500+ forward-thinking dental practices</p>
+            <div class="flex flex-wrap items-center justify-center gap-8 md:gap-16 opacity-70 grayscale">
+                <span class="text-xl font-bold tracking-tight text-[#1b365d]">SmileCare Clinic</span>
+                <span class="text-xl font-black tracking-widest text-[#1b365d]">APEX DENTAL</span>
+                <span class="text-xl font-semibold italic text-[#1b365d]">Molar & Co.</span>
+                <span class="text-xl font-bold tracking-tighter text-[#1b365d]">BrightSmile Studio</span>
+                <span class="text-xl font-serif text-[#1b365d]">DentalFirst</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-3xl font-black text-[#1b365d] tracking-tight sm:text-4xl mb-4">
+                    Everything you need to fill your schedule
+                </h2>
+                <p class="text-lg text-[#1b365d]/80">
+                    Designed from the ground up to reduce administrative overhead and improve the patient experience.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="bg-white p-8 rounded-2xl shadow-xs border border-[#ebf5f5] hover:shadow-md transition-shadow">
+                    <div class="w-12 h-12 rounded-xl bg-[#ebf5f5] text-[#1d7874] flex items-center justify-center font-bold text-xl mb-6">
+                        📅
+                    </div>
+                    <h3 class="text-xl font-bold text-[#1b365d] mb-2">Smart 24/7 Booking</h3>
+                    <p class="text-[#1b365d]/80 text-sm leading-relaxed">
+                        Let patients book specific treatments, select preferred practitioners, and pick open slots directly from your website or social media.
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="bg-white p-8 rounded-2xl shadow-xs border border-[#ebf5f5] hover:shadow-md transition-shadow">
+                    <div class="w-12 h-12 rounded-xl bg-[#ebf5f5] text-[#1d7874] flex items-center justify-center font-bold text-xl mb-6">
+                        🔔
+                    </div>
+                    <h3 class="text-xl font-bold text-[#1b365d] mb-2">Automated Reminders</h3>
+                    <p class="text-[#1b365d]/80 text-sm leading-relaxed">
+                        Drastically cut no-shows with automated SMS and email reminders sent at optimal intervals before appointments.
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="bg-white p-8 rounded-2xl shadow-xs border border-[#ebf5f5] hover:shadow-md transition-shadow">
+                    <div class="w-12 h-12 rounded-xl bg-[#ebf5f5] text-[#1d7874] flex items-center justify-center font-bold text-xl mb-6">
+                        ⚡
+                    </div>
+                    <h3 class="text-xl font-bold text-[#1b365d] mb-2">Calendar Sync</h3>
+                    <p class="text-[#1b365d]/80 text-sm leading-relaxed">
+                        Seamlessly syncs in real time with Google Calendar, Outlook, and major dental practice management software.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Benefits Section -->
+    <section id="benefits" class="py-20 bg-white border-y border-[#ebf5f5]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-6">
+                    <img src="https://picsum.photos/seed/dentistchair/600/400" alt="Happy patient at dental clinic" class="rounded-2xl shadow-lg w-full object-cover">
+                </div>
+                <div class="lg:col-span-6 space-y-6">
+                    <h2 class="text-3xl font-black text-[#1b365d] tracking-tight">
+                        Built specifically for dentists, by scheduling experts
+                    </h2>
+                    <p class="text-[#1b365d]/80">
+                        Managing a dental clinic is complex. Your booking software shouldn't be. DentFlow respects the unique workflows of hygiene checkups, orthodontic adjustments, and emergency procedures.
+                    </p>
+                    <div class="space-y-4">
+                        <div class="flex items-start gap-3">
+                            <div class="w-6 h-6 rounded-full bg-[#1d7874] text-white flex items-center justify-center text-xs font-bold mt-0.5">✓</div>
+                            <div>
+                                <h4 class="font-bold text-[#1b365d]">Treatment-based duration rules</h4>
+                                <p class="text-sm text-[#1b365d]/80">Automatically assign the right amount of chair time based on the specific procedure selected.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="w-6 h-6 rounded-full bg-[#1d7874] text-white flex items-center justify-center text-xs font-bold mt-0.5">✓</div>
+                            <div>
+                                <h4 class="font-bold text-[#1b365d]">Multi-chair & multi-doctor support</h4>
+                                <p class="text-sm text-[#1b365d]/80">Easily manage schedules across your entire roster of dentists, hygienists, and specialists.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="w-6 h-6 rounded-full bg-[#1d7874] text-white flex items-center justify-center text-xs font-bold mt-0.5">✓</div>
+                            <div>
+                                <h4 class="font-bold text-[#1b365d]">HIPAA & GDPR compliant</h4>
+                                <p class="text-sm text-[#1b365d]/80">Enterprise-grade security ensuring your patient data remains private and protected at all times.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-3xl font-black text-[#1b365d] tracking-tight sm:text-4xl mb-4">
+                    Simple, transparent pricing for clinics of any size
+                </h2>
+                <p class="text-lg text-[#1b365d]/80">
+                    No hidden fees. Scale your practice with a plan that fits your needs.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto items-stretch">
+                <!-- Tier 1 -->
+                <div class="bg-white rounded-2xl p-8 border border-[#ebf5f5] shadow-xs flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-[#1b365d]">Solo Practitioner</h3>
+                        <p class="text-sm text-[#1b365d]/60 mt-1">For independent dentists and single-chair clinics.</p>
+                        <div class="my-6">
+                            <span class="text-4xl font-black text-[#1b365d]">$49</span>
+                            <span class="text-sm text-[#1b365d]/60">/month</span>
+                        </div>
+                        <ul class="space-y-3 text-sm text-[#1b365d]/80 mb-8">
+                            <li class="flex items-center gap-2">✓ 1 Dental Provider</li>
+                            <li class="flex items-center gap-2">✓ Unlimited Online Booking</li>
+                            <li class="flex items-center gap-2">✓ Email Reminders</li>
+                            <li class="flex items-center gap-2">✓ Google Calendar Sync</li>
+                        </ul>
+                    </div>
+                    <a href="#" class="w-full bg-[#ebf5f5] hover:bg-[#67b7b2]/30 text-[#1b365d] font-semibold py-3 rounded-xl text-center transition-colors">Choose Solo</a>
+                </div>
+
+                <!-- Tier 2 (Featured) -->
+                <div class="bg-white rounded-2xl p-8 border-2 border-[#1d7874] shadow-xl relative flex flex-col justify-between">
+                    <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-[#1d7874] text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">
+                        Most Popular
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-[#1b365d]">Growth Practice</h3>
+                        <p class="text-sm text-[#1b365d]/60 mt-1">For busy practices with multiple chairs and staff.</p>
+                        <div class="my-6">
+                            <span class="text-4xl font-black text-[#1b365d]">$129</span>
+                            <span class="text-sm text-[#1b365d]/60">/month</span>
+                        </div>
+                        <ul class="space-y-3 text-sm text-[#1b365d]/80 mb-8">
+                            <li class="flex items-center gap-2">✓ Up to 5 Providers</li>
+                            <li class="flex items-center gap-2">✓ Unlimited Online Booking</li>
+                            <li class="flex items-center gap-2">✓ Automated SMS & Email Reminders</li>
+                            <li class="flex items-center gap-2">✓ Two-way Calendar Sync</li>
+                            <li class="flex items-center gap-2">✓ Custom Intake Forms</li>
+                        </ul>
+                    </div>
+                    <a href="#" class="w-full bg-[#1d7874] hover:bg-[#165d5a] text-white font-bold py-3 rounded-xl text-center transition-all shadow-md shadow-[#1d7874]/20">Start 14-Day Trial</a>
+                </div>
+
+                <!-- Tier 3 -->
+                <div class="bg-white rounded-2xl p-8 border border-[#ebf5f5] shadow-xs flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-[#1b365d]">Enterprise Clinic</h3>
+                        <p class="text-sm text-[#1b365d]/60 mt-1">For multi-location practices and dental groups.</p>
+                        <div class="my-6">
+                            <span class="text-4xl font-black text-[#1b365d]">$249</span>
+                            <span class="text-sm text-[#1b365d]/60">/month</span>
+                        </div>
+                        <ul class="space-y-3 text-sm text-[#1b365d]/80 mb-8">
+                            <li class="flex items-center gap-2">✓ Unlimited Providers</li>
+                            <li class="flex items-center gap-2">✓ Multi-location Support</li>
+                            <li class="flex items-center gap-2">✓ Advanced Analytics & Reporting</li>
+                            <li class="flex items-center gap-2">✓ Dedicated Account Manager</li>
+                            <li class="flex items-center gap-2">✓ Custom API Access</li>
+                        </ul>
+                    </div>
+                    <a href="#" class="w-full bg-[#ebf5f5] hover:bg-[#67b7b2]/30 text-[#1b365d] font-semibold py-3 rounded-xl text-center transition-colors">Contact Sales</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="py-20 bg-white border-t border-[#ebf5f5]">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-black text-[#1b365d] tracking-tight">Frequently Asked Questions</h2>
+                <p class="text-[#1b365d]/80 mt-2">Got questions? We've got answers.</p>
+            </div>
+
+            <div class="space-y-6">
+                <div class="bg-[#ebf5f5]/50 p-6 rounded-2xl">
+                    <h3 class="font-bold text-lg text-[#1b365d]">Can I embed the booking widget on my existing website?</h3>
+                    <p class="text-sm text-[#1b365d]/80 mt-2">Yes! DentFlow provides a simple, lightweight snippet that you or your web developer can paste into any website builder (WordPress, Squarespace, Wix, custom sites, etc.).</p>
+                </div>
+                <div class="bg-[#ebf5f5]/50 p-6 rounded-2xl">
+                    <h3 class="font-bold text-lg text-[#1b365d]">Does it integrate with my practice management software?</h3>
+                    <p class="text-sm text-[#1b365d]/80 mt-2">DentFlow integrates with major Google and Outlook calendars natively, and we offer robust API access for enterprise custom integrations with dental EHR systems.</p>
+                </div>
+                <div class="bg-[#ebf5f5]/50 p-6 rounded-2xl">
+                    <h3 class="font-bold text-lg text-[#1b365d]">How do the automated text and email reminders work?</h3>
+                    <p class="text-sm text-[#1b365d]/80 mt-2">Once an appointment is booked, our system automatically schedules reminders to go out 48 hours and 24 hours prior. Patients can confirm or reschedule with a single click.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Footer Banner -->
+    <section class="py-20 bg-[#1b365d] text-white relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#67b7b2_1px,transparent_1px)] [background-size:16px_16px]"></div>
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+            <h2 class="text-3xl sm:text-4xl font-black tracking-tight mb-4">
+                Ready to transform your dental clinic scheduling?
+            </h2>
+            <p class="text-[#ebf5f5]/80 text-lg max-w-2xl mx-auto mb-8">
+                Join hundreds of dental practices saving hours every week while filling their schedule automatically.
+            </p>
+            <a href="#pricing" class="inline-block bg-[#1d7874] hover:bg-[#165d5a] text-white font-bold px-8 py-4 rounded-xl shadow-lg transition-all">
+                Start Your Free 14-Day Trial
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-[#ebf5f5] py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="text-xl font-black tracking-tight text-[#1b365d]">
+                Dent<span class="text-[#1d7874]">Flow</span>
+            </div>
+            <div class="flex flex-wrap justify-center gap-6 text-sm text-[#1b365d]/70">
+                <a href="#features" class="hover:text-[#1d7874]">Features</a>
+                <a href="#benefits" class="hover:text-[#1d7874]">Why Us</a>
+                <a href="#pricing" class="hover:text-[#1d7874]">Pricing</a>
+                <a href="#faq" class="hover:text-[#1d7874]">FAQ</a>
+                <a href="#" class="hover:text-[#1d7874]">Privacy Policy</a>
+                <a href="#" class="hover:text-[#1d7874]">Terms of Service</a>
+            </div>
+            <div class="text-sm text-[#1b365d]/50">
+                &copy; 2025 DentFlow Inc. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile Menu Script -->
+    <script>
+        const btn = document.getElementById('menu-btn');
+        const menu = document.getElementById('mobile-menu');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+    </script>
+</body>
+</html>
