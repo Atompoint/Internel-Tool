@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { generatePage, LOGO_PLACEHOLDER } from './gemini'
-import { commitPage, existingSha, pageUrl, slugify, validSlug, waitForDeploy, type Repo } from './github'
+import { commitPage, existingSha, pageUrl, siteHost, slugify, validSlug, waitForDeploy, type Repo } from './github'
 import { Icon } from './icons'
 
 interface Settings {
@@ -25,13 +25,10 @@ const EXAMPLES = [
   { label: 'Urdu tutoring academy', text: 'An online tutoring academy for O and A level students, written in Urdu.' },
 ]
 
-// The tool is served from https://<owner>.github.io/<repo>/, so the repo comes from its own address.
-// Running locally (npm run dev) falls back to the Atompoint repo.
-const REPO = (() => {
-  const owner = location.hostname.match(/^([^.]+)\.github\.io$/)?.[1]
-  const name = location.pathname.split('/')[1]
-  return owner && name ? { owner, name } : { owner: 'Atompoint', name: 'Internel-Tool' }
-})()
+// Pages are committed to this repo; Vercel deploys it.
+const REPO = { owner: 'Atompoint', name: 'Internel-Tool' }
+
+type SlugCheck = 'idle' | 'checking' | 'free' | 'taken' | 'mine' | 'invalid' | 'error'
 
 // Links in a srcdoc iframe resolve against this tool's URL, so clicking "#about" would load the
 // tool inside the preview. This script, added to the preview only, keeps clicks inside the page.
@@ -53,6 +50,20 @@ document.addEventListener('submit', function (e) { e.preventDefault(); }, true);
 
 function withLinkGuard(page: string): string {
   return /<head[^>]*>/i.test(page) ? page.replace(/<head[^>]*>/i, (m) => m + PREVIEW_LINK_GUARD) : PREVIEW_LINK_GUARD + page
+}
+
+// Suggests the title's slug, or slug-2, slug-3… if that is already used.
+async function firstFreeSlug(base: string, repo: Repo): Promise<string> {
+  for (let i = 1; i <= 20; i++) {
+    const candidate = i === 1 ? base : `${base.slice(0, 36)}-${i}`
+    if (validSlug(candidate)) continue
+    try {
+      if (!(await existingSha(repo, candidate))) return candidate
+    } catch {
+      return base // can't check now; the live check under the field will show the result
+    }
+  }
+  return `${base.slice(0, 30)}-${Date.now().toString(36)}`
 }
 
 function loadSettings(): Settings {
@@ -84,6 +95,9 @@ export default function App() {
   const [elapsed, setElapsed] = useState(0)
   const [genError, setGenError] = useState('')
   const [slug, setSlug] = useState('')
+  const [slugCheck, setSlugCheck] = useState<{ state: SlugCheck; message?: string }>({ state: 'idle' })
+  // Slugs published from this tab: publishing one of these again updates that page.
+  const [mySlugs, setMySlugs] = useState<Set<string>>(() => new Set())
   const [deploy, setDeploy] = useState<Deploy>({ state: 'idle' })
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop')
   const [copied, setCopied] = useState(false)
@@ -93,6 +107,28 @@ export default function App() {
   const previewHtml = useMemo(() => (html ? withLinkGuard(html) : ''), [html])
   const deploying = deploy.state === 'working'
   const inWorkspace = generating || Boolean(html)
+
+  // Check the address as it is typed: is it valid, and is it already used by another page?
+  useEffect(() => {
+    if (!html || deploying) return
+    const invalid = validSlug(slug)
+    if (invalid) return setSlugCheck({ state: 'invalid', message: invalid })
+    if (mySlugs.has(slug)) return setSlugCheck({ state: 'mine' })
+    setSlugCheck({ state: 'checking' })
+    let stale = false
+    const t = setTimeout(async () => {
+      try {
+        const sha = await existingSha({ ...REPO, token: settings.githubToken }, slug)
+        if (!stale) setSlugCheck({ state: sha ? 'taken' : 'free' })
+      } catch (e) {
+        if (!stale) setSlugCheck({ state: 'error', message: (e as Error).message })
+      }
+    }, 450)
+    return () => {
+      stale = true
+      clearTimeout(t)
+    }
+  }, [slug, html, mySlugs, settings.githubToken, deploying])
 
   useEffect(() => {
     if (!generating) return
@@ -123,7 +159,7 @@ export default function App() {
       setHtml(logo ? page.split(LOGO_PLACEHOLDER).join(logo.dataUrl) : page)
       if (!slug) {
         const title = page.match(/<title>([^<]*)<\/title>/i)?.[1] ?? ''
-        setSlug(slugify(title) || `page-${Date.now().toString(36)}`)
+        setSlug(await firstFreeSlug(slugify(title) || 'page', { ...REPO, token: settings.githubToken }))
       }
     } catch (e) {
       setGenError((e as Error).message)
@@ -139,15 +175,18 @@ export default function App() {
 
     try {
       setDeploy({ state: 'working', step: 0, message: 'Checking the address…' })
+      // Checked again here: someone else may have taken it since the live check.
       const sha = await existingSha(repo, slug)
-      if (sha && !confirm(`"${slug}" already exists. Replace it with this page?`)) {
-        return setDeploy({ state: 'idle' })
+      if (sha && !mySlugs.has(slug)) {
+        setSlugCheck({ state: 'taken' })
+        return setDeploy({ state: 'error', message: `"${slug}" is already used by another page. Choose a different address.` })
       }
       setDeploy({ state: 'working', step: 0, message: 'Committing the page…' })
       const commit = await commitPage(repo, slug, html, sha)
-      setDeploy({ state: 'working', step: 1, message: 'Waiting for GitHub Actions to start…' })
-      await waitForDeploy(repo, commit, (message) => setDeploy({ state: 'working', step: 1, message }))
-      setDeploy({ state: 'live', url: pageUrl(repo, slug) })
+      setMySlugs((s) => new Set(s).add(slug))
+      setDeploy({ state: 'working', step: 1, message: 'Waiting for Vercel to start…' })
+      await waitForDeploy(repo, commit, slug, (message) => setDeploy({ state: 'working', step: 1, message }))
+      setDeploy({ state: 'live', url: pageUrl(slug) })
     } catch (e) {
       setDeploy({ state: 'error', message: (e as Error).message })
     }
@@ -263,29 +302,39 @@ export default function App() {
                   </span>
                   <div>
                     <h2>Publish</h2>
-                    <p>Gets its own link on GitHub Pages.</p>
+                    <p>Choose its address, then publish.</p>
                   </div>
                 </div>
 
-                <div className="addon-input">
-                  <span className="addon">/{repo.name}/</span>
-                  <input
-                    value={slug}
-                    onChange={(e) => setSlug(e.target.value.toLowerCase())}
-                    disabled={deploying}
-                    spellCheck={false}
-                    aria-label="Page address"
-                  />
+                <div className="field">
+                  <span className="label">Page address</span>
+                  <div className={`addon-input slug-${slugCheck.state}`}>
+                    <span className="addon" title={siteHost}>
+                      {siteHost}/
+                    </span>
+                    <input
+                      value={slug}
+                      onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/\s+/g, '-'))}
+                      disabled={deploying}
+                      spellCheck={false}
+                      aria-label="Page address (slug)"
+                    />
+                  </div>
+                  <SlugHint check={slugCheck} />
                 </div>
 
-                <button className="btn primary block" onClick={onDeploy} disabled={deploying}>
+                <button
+                  className="btn primary block"
+                  onClick={onDeploy}
+                  disabled={deploying || !['free', 'mine'].includes(slugCheck.state)}
+                >
                   {deploying ? (
                     <>
                       <span className="spinner" /> Publishing…
                     </>
                   ) : (
                     <>
-                      <Icon.rocket /> {deploy.state === 'live' ? 'Publish again' : 'Publish page'}
+                      <Icon.rocket /> {slugCheck.state === 'mine' ? 'Update page' : 'Publish page'}
                     </>
                   )}
                 </button>
@@ -354,7 +403,7 @@ export default function App() {
                 </span>
                 <span className="address">
                   <Icon.lock />
-                  {slug ? pageUrl(repo, slug).replace('https://', '') : 'your-page'}
+                  {slug ? pageUrl(slug).replace(/^https?:\/\//, '') : 'your-page'}
                 </span>
               </div>
               <div className="browser-body">
@@ -604,4 +653,31 @@ function SettingsDialog({
       </form>
     </dialog>
   )
+}
+
+function SlugHint({ check }: { check: { state: SlugCheck; message?: string } }) {
+  switch (check.state) {
+    case 'checking':
+      return <p className="slug-hint muted">Checking…</p>
+    case 'free':
+      return (
+        <p className="slug-hint ok">
+          <Icon.check /> Available
+        </p>
+      )
+    case 'mine':
+      return <p className="slug-hint muted">You published this address. Publishing again updates it.</p>
+    case 'taken':
+      return (
+        <p className="slug-hint bad">
+          <Icon.x /> Already used by another page. Choose a different address.
+        </p>
+      )
+    case 'invalid':
+      return <p className="slug-hint bad">{check.message}</p>
+    case 'error':
+      return <p className="slug-hint bad">Couldn't check the address: {check.message}</p>
+    default:
+      return null
+  }
 }

@@ -12,7 +12,8 @@ Output rules:
 - Links and buttons point to "#" or to anchors on the page.
 - If brand colours are given, use them (Tailwind arbitrary values like bg-[#0F766E] are fine).
 - If a logo is provided, use it in the header (and footer if it fits) as <img src="${LOGO_PLACEHOLDER}" alt="Logo">, with exactly that src. Otherwise use a simple text wordmark.
-- If the description asks for Arabic or Urdu, write the copy in that language and set <html lang="ar"|"ur" dir="rtl">; lay out for right-to-left.`
+- If the description asks for Arabic or Urdu, write the copy in that language and set <html lang="ar"|"ur" dir="rtl">; lay out for right-to-left.
+- No SEO: this is an internal prototype that must not appear in search engines. Do not add a meta description, keywords, Open Graph or Twitter tags, a canonical link, or structured data (JSON-LD). Keep only charset, viewport and a <title>.`
 
 const MODEL = 'gemini-3.5-flash-lite'
 
@@ -56,5 +57,20 @@ export async function generatePage(input: GenerateInput): Promise<string> {
     const reason = data.candidates?.[0]?.finishReason
     throw new Error(`Gemini did not return a full HTML page${reason ? ` (finish reason: ${reason})` : ''}. Try again.`)
   }
-  return text.slice(start, end + '</html>'.length)
+  return withoutSeo(text.slice(start, end + '</html>'.length))
+}
+
+// Removes SEO markup the model may add anyway, and tells search engines not to index the page.
+// (Vercel also sends an X-Robots-Tag: noindex header for every page; see vercel.json.)
+const SEO_PATTERNS = [
+  /<meta\s[^>]*name=["']?(description|keywords|robots|googlebot|twitter:[^"'\s>]*)["']?[^>]*>\s*/gi,
+  /<meta\s[^>]*property=["']?(og|article|fb):[^>]*>\s*/gi,
+  /<link\s[^>]*rel=["']?(canonical|alternate)["']?[^>]*>\s*/gi,
+  /<script\s[^>]*type=["']?application\/ld\+json["']?[^>]*>[\s\S]*?<\/script>\s*/gi,
+]
+const NOINDEX = '<meta name="robots" content="noindex, nofollow">'
+
+export function withoutSeo(page: string): string {
+  const clean = SEO_PATTERNS.reduce((html, re) => html.replace(re, ''), page)
+  return /<head[^>]*>/i.test(clean) ? clean.replace(/<head[^>]*>/i, (m) => `${m}\n${NOINDEX}`) : NOINDEX + clean
 }

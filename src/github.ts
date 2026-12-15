@@ -1,8 +1,12 @@
 // Generated pages live in public/<slug>/index.html. Vite copies public/ into the
-// build, so each one is served at https://<owner>.github.io/<repo>/<slug>/.
+// build, and Vercel deploys every push to main, so each page is served at
+// <site>/<slug>/ on the same domain as this tool.
 const BRANCH = 'main'
 const PAGES_DIR = 'public'
-const RESERVED = new Set(['assets', 'src', 'public'])
+const RESERVED = new Set(['assets', 'src', 'public', 'api'])
+// Used when the tool runs locally (npm run dev); on Vercel the tool's own origin is used.
+const FALLBACK_SITE = 'https://atompoint-prototypes.vercel.app'
+const SITE = /^(localhost|127\.)/.test(location.hostname) ? FALLBACK_SITE : location.origin
 
 export interface Repo {
   token: string
@@ -15,7 +19,8 @@ async function gh(repo: Repo, path: string, init: RequestInit = {}) {
     ...init,
     headers: {
       Accept: 'application/vnd.github+json',
-      Authorization: `Bearer ${repo.token}`,
+      // The repo is public, so reads (like the slug check) also work before a token is saved.
+      ...(repo.token ? { Authorization: `Bearer ${repo.token}` } : {}),
       'X-GitHub-Api-Version': '2022-11-28',
       ...init.headers,
     },
@@ -43,9 +48,11 @@ export function validSlug(slug: string): string | null {
   return null
 }
 
-export function pageUrl(repo: Repo, slug: string): string {
-  return `https://${repo.owner.toLowerCase()}.github.io/${repo.name}/${slug}/`
+export function pageUrl(slug: string): string {
+  return `${SITE}/${slug}/`
 }
+
+export const siteHost = SITE.replace(/^https?:\/\//, '')
 
 function toBase64(text: string): string {
   const bytes = new TextEncoder().encode(text)
@@ -77,43 +84,59 @@ export async function commitPage(repo: Repo, slug: string, html: string, sha: st
   return (await res.json()).commit.sha
 }
 
-interface Run {
-  id: number
-  status: string
-  conclusion: string | null
-  html_url: string
+interface CommitStatus {
+  context: string
+  state: 'pending' | 'success' | 'failure' | 'error'
+  description: string | null
+  target_url: string | null
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 /**
- * Waits for the Pages workflow run for this commit. If that run is cancelled
- * because a newer deploy superseded it, follows the newest run on the branch
- * instead (it contains this commit too). Resolves on success, throws on failure.
+ * Waits for Vercel to deploy this commit. Vercel reports each deployment back to
+ * GitHub as a commit status named "Vercel" (pending → success / failure). If the
+ * deployment was cancelled because a newer push superseded it, follows the newest
+ * commit on the branch instead (it contains this page too). Then waits until the
+ * page itself answers, so the link works the moment it is shown.
  */
-export async function waitForDeploy(repo: Repo, commitSha: string, onStatus: (s: string) => void): Promise<void> {
-  let query = `/actions/runs?head_sha=${commitSha}&per_page=1`
+export async function waitForDeploy(repo: Repo, commitSha: string, slug: string, onStatus: (s: string) => void): Promise<void> {
+  let sha = commitSha
   const deadline = Date.now() + 15 * 60_000
   while (Date.now() < deadline) {
-    await sleep(5000)
-    const res = await gh(repo, query)
-    if (!res.ok) return fail(res, 'check Actions run')
-    const run: Run | undefined = (await res.json()).workflow_runs?.[0]
-    if (!run) {
-      onStatus('Waiting for the Actions run to start…')
+    await sleep(4000)
+    const res = await gh(repo, `/commits/${sha}/status`)
+    if (!res.ok) return fail(res, 'check deployment')
+    const status: CommitStatus | undefined = (await res.json()).statuses?.find((s: CommitStatus) =>
+      s.context.startsWith('Vercel'),
+    )
+    if (!status) {
+      onStatus('Waiting for Vercel to start…')
       continue
     }
-    if (run.status !== 'completed') {
-      onStatus(`Publishing (Actions run ${run.status.replace('_', ' ')})…`)
+    if (status.state === 'pending') {
+      onStatus('Vercel is building the site…')
       continue
     }
-    if (run.conclusion === 'success') return
-    if (run.conclusion === 'cancelled' && query.includes('head_sha')) {
-      onStatus('Superseded by a newer deploy, following that one…')
-      query = `/actions/runs?branch=${BRANCH}&event=push&per_page=1`
+    if (status.state === 'success') break
+    if (/cancel/i.test(status.description ?? '') && sha === commitSha) {
+      onStatus('Superseded by a newer publish, following that one…')
+      const head = await gh(repo, `/commits/${BRANCH}`)
+      if (!head.ok) return fail(head, 'check deployment')
+      sha = (await head.json()).sha
       continue
     }
-    throw new Error(`The Actions run ended with "${run.conclusion}". Details: ${run.html_url}`)
+    throw new Error(`Vercel deployment failed: ${status.description ?? status.state}`)
   }
-  throw new Error('Timed out after 15 minutes waiting for the Actions run.')
+  if (Date.now() >= deadline) throw new Error('Timed out after 15 minutes waiting for Vercel.')
+
+  // The page is on this tool's own domain, so it can be checked directly.
+  if (location.origin !== SITE) return
+  onStatus('Going live…')
+  while (Date.now() < deadline) {
+    const page = await fetch(`/${slug}/`, { cache: 'no-store' }).catch(() => null)
+    if (page?.ok) return
+    await sleep(3000)
+  }
+  throw new Error('Vercel finished, but the page is not answering yet. Try the link in a minute.')
 }
