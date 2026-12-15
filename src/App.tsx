@@ -52,10 +52,17 @@ function withLinkGuard(page: string): string {
   return /<head[^>]*>/i.test(page) ? page.replace(/<head[^>]*>/i, (m) => m + PREVIEW_LINK_GUARD) : PREVIEW_LINK_GUARD + page
 }
 
+// Cuts at a word (dash) boundary so suggestions don't end mid-word.
+function shorten(slug: string, max: number): string {
+  if (slug.length <= max) return slug
+  const cut = slug.slice(0, max)
+  return cut.includes('-') ? cut.slice(0, cut.lastIndexOf('-')) : cut
+}
+
 // Suggests the title's slug, or slug-2, slug-3… if that is already used.
 async function firstFreeSlug(base: string, repo: Repo): Promise<string> {
   for (let i = 1; i <= 20; i++) {
-    const candidate = i === 1 ? base : `${base.slice(0, 36)}-${i}`
+    const candidate = i === 1 ? base : `${shorten(base, 36)}-${i}`
     if (validSlug(candidate)) continue
     try {
       if (!(await existingSha(repo, candidate))) return candidate
@@ -309,9 +316,7 @@ export default function App() {
                 <div className="field">
                   <span className="label">Page address</span>
                   <div className={`addon-input slug-${slugCheck.state}`}>
-                    <span className="addon" title={siteHost}>
-                      {siteHost}/
-                    </span>
+                    <span className="addon">/</span>
                     <input
                       value={slug}
                       onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/\s+/g, '-'))}
@@ -320,6 +325,7 @@ export default function App() {
                       aria-label="Page address (slug)"
                     />
                   </div>
+                  {slug && <p className="slug-url">{siteHost}/{slug}/</p>}
                   <SlugHint check={slugCheck} />
                 </div>
 

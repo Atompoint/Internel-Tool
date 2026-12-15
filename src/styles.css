@@ -341,3 +341,6 @@ button { font: inherit; color: inherit; }
 .addon-input.slug-free { border-color: rgba(52, 211, 153, 0.45); }
 .addon-input.slug-taken, .addon-input.slug-invalid { border-color: rgba(248, 113, 113, 0.55); }
 .deploy .field .label { font-size: 12.5px; color: var(--muted); }
+.deploy .addon-input input { padding: 10px 12px 10px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.deploy .addon { padding: 0 1px 0 12px; }
+.slug-url { font: 500 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); word-break: break-all; margin-top: 2px; }

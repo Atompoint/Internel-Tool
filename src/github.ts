@@ -34,12 +34,19 @@ async function fail(res: Response, what: string): Promise<never> {
 }
 
 export function slugify(s: string): string {
-  return s
+  const words = s
     .toLowerCase()
     .normalize('NFKD')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
-    .slice(0, 40)
+    .split('-')
+  // Up to 40 characters, cut between words rather than inside one.
+  let out = words[0].slice(0, 40)
+  for (const word of words.slice(1)) {
+    if (out.length + 1 + word.length > 40) break
+    out += `-${word}`
+  }
+  return out
 }
 
 export function validSlug(slug: string): string | null {
